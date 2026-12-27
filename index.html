@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SohayLink</title>
+<meta name="description" content="SohayLink helps people find nearby community help through a human page and an open agent interface">
+<link rel="agent-manifest" href="./agent-manifest.json">
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f7f2;color:#17301f;line-height:1.55}
+header{background:linear-gradient(135deg,#14532d,#0f766e);color:white;padding:56px 20px}
+.wrap{max-width:1040px;margin:auto;padding:0 20px}
+h1{font-size:52px;margin:0 0 8px}h2{margin-top:0}.lead{font-size:21px;max-width:760px}
+main{padding:28px 0 60px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:white;border-radius:18px;padding:22px;box-shadow:0 8px 28px #17301f18;margin-bottom:18px}
+label{display:block;font-weight:650;margin:14px 0 5px}input,select,textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #b8c7bb;border-radius:10px;font:inherit}
+button{background:#15803d;color:white;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
+button.alt{background:#e7f2e8;color:#14532d}.tag{display:inline-block;background:#dcfce7;border-radius:999px;padding:2px 10px;margin:2px;font-size:14px}
+a{color:#166534;font-weight:650}.small{font-size:14px;color:#52665a}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="tag">Open Agentic Web</p>
+<h1>SohayLink</h1>
+<p class="lead">Find nearby people who can help with everyday needs and ask in a clear and respectful way</p>
+<p>Use the page yourself or let an agent search the same listings and prepare a request for your approval</p>
+</div></header>
+<main class="wrap">
+<section class="card">
+<h2>Find help near you</h2>
+<p>This free demo works without an account and without a model key</p>
+<form id="search-form">
+<label for="category">Kind of help</label>
+<select id="category"><option value="">Any kind</option><option>groceries</option><option>medicine pickup</option><option>study support</option><option>phone and forms</option><option>elder companionship</option><option>home repair</option></select>
+<label for="area">Area</label>
+<select id="area"><option value="">Any area</option><option>Mirpur</option><option>Uttara</option><option>Dhanmondi</option><option>Chattogram</option><option>Khulna</option><option>Sylhet</option></select>
+<label for="need">Words about your need</label>
+<input id="need" placeholder="weekly groceries for my mother">
+<button type="submit">Search helpers</button>
+</form>
+<div id="results" class="grid" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>Prepare a request</h2>
+<p>Nothing is sent from this demo and your request stays in this browser until you choose what to do next</p>
+<form id="request-form">
+<label for="helper">Helper</label><select id="helper" required></select>
+<label for="name">Your name</label><input id="name" required autocomplete="name">
+<label for="contact">How they can reach you</label><input id="contact" required>
+<label for="message">Your message</label><textarea id="message" rows="4" required placeholder="Hello I need help with groceries this week and I can explain the list on a call"></textarea>
+<button type="submit">Save my request</button>
+</form>
+<div id="saved" aria-live="polite"></div>
+</section>
+<section class="card" id="assistant">
+<h2>Ask the SohayLink agent</h2>
+<p>The agent can search helpers and prepare or cancel a saved request and it must ask before a request is treated as submitted</p>
+<p class="small">Add your own model key in the agent settings if you want live model chat and keep using the free demo above if you do not have a key</p>
+<p id="assistant-status" class="small">Loading the agent interface</p>
+<div id="agent-app"></div>
+</section>
+<section class="card">
+<h2>Built for people and agents</h2>
+<div class="grid">
+<div><h3>Human first</h3><p>Plain words and large controls help people who are new to online services</p></div>
+<div><h3>Agent ready</h3><p>A public manifest and network file describe the agents and the actions they may use</p></div>
+<div><h3>Consent first</h3><p>Contact details stay local in the demo and a person reviews every request before sharing</p></div>
+</div>
+<p><a href="./agent-manifest.json">Agent manifest</a> &nbsp; <a href="./sohaylink.network.json">Agent network</a> &nbsp; <a href="https://github.com/Jubayer340/SohayLink">Source code</a></p>
+<p class="small">Demo listings are sample community profiles for testing and they are not real offers of help</p>
+</section>
+</main>
+<script type="module">
+import {helpers, searchHelpers, saveRequest, listRequests, cancelRequest} from "./site-actions.js";
+const results=document.querySelector("#results");
+const helperSelect=document.querySelector("#helper");
+function card(h){return `<article class="card"><h3>${h.name}</h3><p>${h.area}</p><p>${h.skills.map(s=>`<span class="tag">${s}</span>`).join("")}</p><p>${h.note}</p><p class="small">Usually available ${h.availability}</p><button class="alt" data-helper="${h.id}">Choose ${h.name.split(" ")[0]}</button></article>`;}
+function show(list){results.innerHTML=list.length?list.map(card).join(""):"<p>No helper matched yet and you can try a wider search</p>";results.querySelectorAll("[data-helper]").forEach(b=>b.onclick=()=>{helperSelect.value=b.dataset.helper;document.querySelector("#message").focus();});}
+helperSelect.innerHTML=helpers.map(h=>`<option value="${h.id}">${h.name} in ${h.area}</option>`).join("");
+show(helpers);
+document.querySelector("#search-form").onsubmit=e=>{e.preventDefault();show(searchHelpers({category:document.querySelector("#category").value, area:document.querySelector("#area").value, need:document.querySelector("#need").value}).helpers);};
+function showSaved(){const list=listRequests();document.querySelector("#saved").innerHTML=list.length?list.map(r=>`<p>Saved request ${r.id} for ${r.helperName} with status ${r.status} <button class="alt" data-cancel="${r.id}">Cancel</button></p>`).join(""):"<p>No saved request yet</p>";document.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{cancelRequest({requestId:b.dataset.cancel});showSaved();});}
+document.querySelector("#request-form").onsubmit=e=>{e.preventDefault();saveRequest({helperId:helperSelect.value, name:document.querySelector("#name").value, contact:document.querySelector("#contact").value, message:document.querySelector("#message").value});showSaved();};
+showSaved();
+</script>
+<script type="module" src="./site.js"></script>
+</body>
+</html>
