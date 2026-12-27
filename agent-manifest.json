@@ -1,0 +1,21 @@
+{
+  "spec_version": "0.1.0",
+  "site": {
+    "name": "SohayLink",
+    "description": "SohayLink helps people find nearby community help and prepare a respectful request with clear consent",
+    "url": "https://jubayer340.github.io/SohayLink/",
+    "language": "en"
+  },
+  "network": "./sohaylink.network.json",
+  "actions": {
+    "module": "./site-actions.js",
+    "export": "actions",
+    "bridge": "./bridge/action-bridge.html",
+    "bridge_export": "actions"
+  },
+  "capabilities": ["search community helpers", "save a draft help request", "list saved help requests", "submit a help request after approval", "cancel a saved help request"],
+  "data": {
+    "demo_listings": "sample community profiles for testing",
+    "privacy": "draft requests stay in the visitor browser in this demo"
+  }
+}
