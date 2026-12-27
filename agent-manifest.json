@@ -1,21 +1,56 @@
 {
-  "spec_version": "0.1.0",
-  "site": {
-    "name": "SohayLink",
-    "description": "SohayLink helps people find nearby community help and prepare a respectful request with clear consent",
-    "url": "https://jubayer340.github.io/SohayLink/",
-    "language": "en"
+  "brand": "SohayLink Assistant",
+  "networks": [
+    {
+      "name": "sohaylink",
+      "front_man": "front_desk",
+      "hocon": "./sohaylink.network.json",
+      "description": "Find nearby community help and prepare a respectful request with clear consent",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "Find someone in Mirpur who can help with weekly groceries",
+        "Who can help my father with medicine pickup in Chattogram",
+        "Help me write a short request to a helper in Uttara"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
   },
-  "network": "./sohaylink.network.json",
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "No partner sites are called in this demo"
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sohaylink",
+    "front_man": "front_desk",
+    "available": false,
+    "reason": "This is a static bundle and a public MCP facade requires an application host"
+  },
+  "theme": {"primary": "#15803d"},
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sohaylink",
+        "front_man": "front_desk",
+        "aliases": ["sohaylink", "sohaylink_assistant"],
+        "url": "sohaylink"
+      }
+    ],
+    "imports": [],
+    "link_updates": {"mode": "browser-local"}
+  },
   "actions": {
     "module": "./site-actions.js",
-    "export": "actions",
+    "export": "registerActions",
     "bridge": "./bridge/action-bridge.html",
-    "bridge_export": "actions"
-  },
-  "capabilities": ["search community helpers", "save a draft help request", "list saved help requests", "submit a help request after approval", "cancel a saved help request"],
-  "data": {
-    "demo_listings": "sample community profiles for testing",
-    "privacy": "draft requests stay in the visitor browser in this demo"
+    "bridge_export": "registerActions",
+    "agentTools": ["search_helpers", "save_help_request", "list_help_requests", "submit_help_request", "cancel_help_request"]
   }
 }
