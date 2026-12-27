@@ -9,5 +9,5 @@ try {
   if (status) status.textContent = "The agent interface is ready and the free demo above works without a key";
 } catch (error) {
   console.error(error);
-  if (status) status.textContent = "The agent interface could not load here and the free demo above still works without a key";
+  if (status) status.textContent = "Agent load error " + String(error && error.message || error);
 }
