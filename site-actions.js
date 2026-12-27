@@ -12,33 +12,34 @@ function writeRequests(list) { localStorage.setItem(KEY, JSON.stringify(list)); 
 export function searchHelpers({category = "", area = "", need = ""} = {}) {
   const words = String(need).toLowerCase().split(/\W+/).filter(Boolean);
   const found = helpers.filter(h => (!category || h.skills.includes(category)) && (!area || h.area === area) && (!words.length || words.some(w => JSON.stringify(h).toLowerCase().includes(w))));
-  return {count: found.length, helpers: found, note: "Sample demo listings only"};
+  return {ok: true, count: found.length, helpers: found, note: "Sample demo listings only"};
 }
 export function saveRequest({helperId, name, contact, message}) {
   const helper = helpers.find(h => h.id === helperId);
-  if (!helper) throw new Error("Choose a helper from the search results");
-  if (!name || !contact || !message) throw new Error("Name and contact and message are required");
+  if (!helper) return {ok: false, reason: "Choose a helper from the search results"};
+  if (!name || !contact || !message) return {ok: false, reason: "Name and contact and message are required"};
   const request = {id: "SL" + Date.now().toString(36).toUpperCase(), helperId, helperName: helper.name, area: helper.area, name, contact, message, status: "draft saved in this browser"};
   const list = readRequests(); list.push(request); writeRequests(list);
-  return {request, nextStep: "Review the request before sharing it outside this browser"};
+  return {ok: true, request, nextStep: "Review the request before sharing it outside this browser"};
 }
 export function listRequests() { return readRequests(); }
 export function submitRequest({requestId}) {
   const list = readRequests(); const request = list.find(r => r.id === requestId);
-  if (!request) throw new Error("No saved request has that id");
+  if (!request) return {ok: false, reason: "No saved request has that id"};
   request.status = "marked ready to share by the user"; writeRequests(list);
-  return {request, note: "This demo does not send contact details to the helper"};
+  return {ok: true, request, note: "This demo does not send contact details to the helper"};
 }
 export function cancelRequest({requestId}) {
   const list = readRequests(); const before = list.length;
   writeRequests(list.filter(r => r.id !== requestId));
-  return {cancelled: before !== listRequests().length, requestId};
+  return {ok: true, cancelled: before !== listRequests().length, requestId};
 }
 const schema = (properties, required = []) => ({type: "object", properties, required, additionalProperties: false});
 export const actions = [
-  {name: "search_helpers", description: "Search sample community helpers by kind of help and area and words about the need", effect: "read", requiresApproval: false, inputSchema: schema({category: {type: "string"}, area: {type: "string"}, need: {type: "string"}}), handler: searchHelpers},
-  {name: "save_help_request", description: "Save a draft help request in this browser without sending it", effect: "write", requiresApproval: false, inputSchema: schema({helperId: {type: "string"}, name: {type: "string"}, contact: {type: "string"}, message: {type: "string"}}, ["helperId", "name", "contact", "message"]), handler: saveRequest},
-  {name: "list_help_requests", description: "List help requests saved in this browser", effect: "read", requiresApproval: false, inputSchema: schema({}), handler: () => ({requests: listRequests()})},
-  {name: "submit_help_request", description: "Mark a saved request ready to share after the user approves the exact request", effect: "irreversible", requiresApproval: true, inputSchema: schema({requestId: {type: "string"}}, ["requestId"]), handler: submitRequest},
-  {name: "cancel_help_request", description: "Cancel and remove a saved help request from this browser", effect: "write", requiresApproval: false, inputSchema: schema({requestId: {type: "string"}}, ["requestId"]), handler: cancelRequest}
+  {name: "search_helpers", description: "Search sample community helpers by kind of help and area and words about the need", effect: "read", inputSchema: schema({category: {type: "string"}, area: {type: "string"}, need: {type: "string"}}), execute: searchHelpers},
+  {name: "save_help_request", description: "Save a draft help request in this browser without sending it", effect: "write", inputSchema: schema({helperId: {type: "string"}, name: {type: "string"}, contact: {type: "string"}, message: {type: "string"}}, ["helperId", "name", "contact", "message"]), execute: saveRequest},
+  {name: "list_help_requests", description: "List help requests saved in this browser", effect: "read", inputSchema: schema({}), execute: () => ({ok: true, requests: listRequests()})},
+  {name: "submit_help_request", description: "Mark a saved request ready to share after the user approves the exact request", effect: "irreversible", inputSchema: schema({requestId: {type: "string"}}, ["requestId"]), execute: submitRequest},
+  {name: "cancel_help_request", description: "Cancel and remove a saved help request from this browser", effect: "write", inputSchema: schema({requestId: {type: "string"}}, ["requestId"]), execute: cancelRequest}
 ];
+export function registerActions(registry) { actions.forEach(action => registry.register(action)); }
