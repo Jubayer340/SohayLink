@@ -1,0 +1,36 @@
+name: Deploy SohayLink
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site with official runtime
+        run: |
+          mkdir -p _site/bridge
+          cp index.html site.js site-actions.js agent-manifest.json sohaylink.network.json _site/
+          cp bridge/action-bridge.html _site/bridge/
+          git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web.git /tmp/agentic-web
+          cp -r /tmp/agentic-web/skills/agentify-website/runtime _site/runtime
+          cp /tmp/agentic-web/LICENSE _site/RUNTIME-LICENSE.txt
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
