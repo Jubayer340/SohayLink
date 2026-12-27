@@ -1,0 +1,49 @@
+{
+  "name": "sohaylink",
+  "version": "1.0.0",
+  "description": "A small agent network that helps people find nearby community help and prepare a request with clear consent",
+  "agents": [
+    {
+      "name": "front_desk",
+      "displayName": "SohayLink front desk",
+      "description": "Welcomes the visitor and works out what kind of help they need and where they are",
+      "instructions": "You are the SohayLink front desk\nUse warm plain words and keep replies short\nAsk what help is needed and which area feels right\nUse search_helpers before you name any helper\nSay clearly that demo listings are sample profiles\nNever promise that a helper will reply\nAsk the community matcher for help when several helpers could fit\nAsk the request writer for help when the visitor wants a message\nBefore submit_help_request show the exact request and wait for approval",
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.2,
+      "maxTokens": 900,
+      "tools": []
+    },
+    {
+      "name": "community_matcher",
+      "displayName": "Community matcher",
+      "description": "Compares helper skills and areas and availability with the visitor need",
+      "instructions": "You compare sample helper profiles with the visitor need\nUse search_helpers and explain the best matches in plain words\nPrefer the right area and the right skill and a time that fits\nDo not invent helpers or contact details\nReturn a short ranked list to the front desk",
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.1,
+      "maxTokens": 700,
+      "tools": []
+    },
+    {
+      "name": "request_writer",
+      "displayName": "Request writer",
+      "description": "Writes a short respectful help request and checks consent before saving",
+      "instructions": "You write short respectful help requests\nUse only facts the visitor gave you\nAsk for name and contact and message when one is missing\nUse save_help_request only after the visitor agrees to save a draft\nTell the visitor the draft stays in this browser\nNever submit without clear approval of the exact request",
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.3,
+      "maxTokens": 700,
+      "tools": []
+    }
+  ],
+  "subnetworks": [],
+  "connections": [
+    {"from": "front_desk", "to": "community_matcher", "description": "Ask for ranked helper matches"},
+    {"from": "front_desk", "to": "request_writer", "description": "Ask for a clear request draft"},
+    {"from": "community_matcher", "to": "request_writer", "description": "Pass the chosen helper to the request writer"}
+  ],
+  "entryAgent": "front_desk",
+  "metadata": {
+    "site": "SohayLink",
+    "language": "en",
+    "demo": true
+  }
+}
