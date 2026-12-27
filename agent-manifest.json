@@ -4,7 +4,7 @@
     {
       "name": "sohaylink",
       "front_man": "front_desk",
-      "hocon": "./sohaylink.network.json",
+      "hocon": "./sohaylink.network.json?v=2",
       "description": "Find nearby community help and prepare a respectful request with clear consent",
       "tags": ["agentified-website"],
       "sample_queries": [
